@@ -1,5 +1,8 @@
 # NL-to-SQL Engine
 
+[![CI](https://github.com/Aashrithhh/NL-to-SQL-Engine/actions/workflows/ci.yml/badge.svg)](https://github.com/Aashrithhh/NL-to-SQL-Engine/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A natural-language-to-SQL analytics engine. Users ask questions in plain English
 ("top 10 vendors by invoice amount in 2025"); the engine generates a **read-only
 SQL query against a validated database schema**, executes it, and returns a
@@ -232,6 +235,13 @@ pipeline tests with mocked LLM/DB layers.
   (keep `maxReplicas=1` until then).
 - The bundled frontend is a proof of concept, not a production client.
 
+## Provenance
+
+This repository is a sanitized extraction from a private production codebase: all
+client/company names, credentials, proprietary business-rule catalogs, and data
+dictionaries have been removed or genericized, and it is published here as a
+standalone portfolio artifact under the MIT license below.
+
 ## License
 
-No license has been granted for redistribution or reuse. All rights reserved.
+MIT — see [LICENSE](LICENSE).
