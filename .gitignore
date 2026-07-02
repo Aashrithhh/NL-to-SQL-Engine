@@ -1,0 +1,68 @@
+# ── Secrets & environment ────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# ── Python ───────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+env/
+venv/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ── Node / frontend ──────────────────────────────────────────────────
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── Test & E2E artifacts ─────────────────────────────────────────────
+test-results/
+playwright-report/
+blob-report/
+frontend/e2e/.report/
+frontend/e2e/.artifacts/
+.playwright/
+
+# ── Local/raw data exports (sanitize before committing) ──────────────
+backend/app/data/raw/
+backend/app/data/exports/
+backend/app/data/*raw*.csv
+backend/app/data/*export*.csv
+
+# ── Local verification / scratch ─────────────────────────────────────
+backend/_verify/
+*.log
+
+# ── IDE / editors / agents ───────────────────────────────────────────
+.vscode/
+.idea/
+.cursor/
+.antigravity/
+.claude/
+.codex/
+.azure/
+*.suo
+*.swp
+
+# ── OS ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# E2E screenshot artifacts
+frontend/e2e/.screenshots/

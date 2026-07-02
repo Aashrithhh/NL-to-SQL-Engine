@@ -1,0 +1,228 @@
+{
+  "_comment": "Known categorical column value domains. Populate by running SELECT DISTINCT against the database. Used by the SQL generator to avoid inventing filter literals.",
+  "Invoices": {
+    "DebitCreditIndicator": {
+      "values": ["H", "S"],
+      "note": "H=Credit, S=Debit (SAP posting convention)"
+    },
+    "InvoiceType": {
+      "values": ["AB-Accounting Document",
+      "EX-",
+      "KA-Vendor Document",
+      "KC-",
+      "KG-Vendor Credit Memo",
+      "KI-",
+      "KR-Vendor Invoice",
+      "KZ-Vendor Payment",
+      "PP-",
+      "RC-",
+      "RE-Invoice - Gross",
+      "SA-G/L Account Document",
+      "UE-Data Transfer",
+      "ZL-"],
+      "note": "Run: SELECT DISTINCT InvoiceType FROM Analytics.Invoices"
+    },
+    "IntercompanyFlag": {
+      "values": ["X", ""],
+      "note": "X=intercompany, blank=not intercompany"
+    },
+    "OneTimeVendorFlag": {
+      "values": ["X", ""],
+      "note": "X=one-time vendor, blank=regular vendor"
+    },
+    "IsDuplicateFlagged": {
+      "values": ["0","1"],
+      "note": "Run: SELECT DISTINCT IsDuplicateFlagged FROM Analytics.Invoices"
+    },
+    "VendorCountry": {
+      "values": ["IN", "US", "DE", "PL", "GB"],
+      "note": "Run: SELECT DISTINCT VendorCountry FROM Analytics.Invoices"
+    }
+  },
+  "Payments": {
+    "DebitCreditIndicator": {
+      "values": ["H", "S"],
+      "note": "H=Credit, S=Debit"
+    },
+    "PaymentMethod": {
+      "values": ["-",
+      "A-RiBa Payments - active flow",
+      "B-RiBa Payments - passive flow",
+      "C-Check",
+      "C-Cheque",
+      "D-ACH CCD",
+      "D-Bank transfer (ACH CCD)",
+      "D-Boleto/Duplicata",
+      "F-BOA Vendor Finance",
+      "G-EZAG ?berweisung",
+      "G-SEPA Credit Transfer",
+      "I-???????  (Intercompany)",
+      "I-ES-Intercompany",
+      "I-F-Intercompany",
+      "I-Foreign Wire",
+      "I-Foreign Wire Transfer",
+      "I-ForeignelectronictransferA/Cno",
+      "I-Intercompany BMG",
+      "I-Intercompany Transfer",
+      "P-Domestic Payment PostGirot",
+      "P-Postgiro ?berweisung",
+      "R-",
+      "S-Boleto",
+      "S-Foreign payments (S-E-Bank)",
+      "S-Split Payment Domestic",
+      "T-",
+      "T-Bank transfer",
+      "T-Bank transfer (ACH CTX)",
+      "T-Direct debiting",
+      "T-Domestic banktransfers",
+      "T-F-Foreign wire to Vendor",
+      "T-Foreign electronic transfer",
+      "T-Foreign Electronic Trsfr(IBAN)",
+      "T-Foreign Transfer",
+      "T-Foreign wire to Vendor",
+      "T-Przelew elektroniczny Foreign",
+      "T-T.I.P COOPER",
+      "T-TED",
+      "T-Transfer",
+      "T-Transferencia",
+      "T-transfert domestic + foreign",
+      "V-",
+      "V-Domestic Electronic Trsfr(RSD)",
+      "V-Domestic Transfer",
+      "V-Domestic Transfer COOPER",
+      "V-Domestic wire to Vendor",
+      "V-Przelew elektroniczny Domestic",
+      "W-",
+      "W-Notes payable",
+      "W-Transferencia Bancaria (WIRE)",
+      "W-USD Wire Transfer",
+      "W-Wechsel",
+      "W-Wechsel (Ausgangszahlung)",
+      "W-Withheld"],
+      "note": "Run: SELECT DISTINCT PaymentMethod FROM Analytics.Payments"
+    },
+    "InterCompanyFlag": {
+      "values": ["X", ""],
+      "note": "X=intercompany"
+    },
+    "OneTimeVendorFlag": {
+      "values": ["X", ""],
+      "note": "X=one-time vendor"
+    },
+    "IsManualPayment": {
+      "values": [],
+      "note": "Run: SELECT DISTINCT IsManualPayment FROM Analytics.Payments"
+    },
+    "WhiteListedVendorFlag": {
+      "values": ["X", ""],
+      "note": "X=whitelisted vendor"
+    }
+  },
+  "PurchaseOrders": {
+    "POStatus": {
+      "values": [],
+      "note": "Run: SELECT DISTINCT PO_Status FROM Analytics.PurchaseOrders"
+    },
+    "POType": {
+      "values": [],
+      "note": "Run: SELECT DISTINCT PO_TYPE FROM Analytics.PurchaseOrders"
+    },
+    "DeletionIndicator": {
+      "values": ["L", ""],
+      "note": "L=marked for deletion, blank=active"
+    },
+    "IntercompanyFlag": {
+      "values": ["X", ""],
+      "note": "X=intercompany"
+    },
+    "OneTimeVendorFlag": {
+      "values": ["X", ""],
+      "note": "X=one-time vendor"
+    }
+  },
+  "VendorMaster": {
+    "VendorCountry": {
+      "values": [
+        "AE", "AL", "AM", "AR", "AT", "AU", "BA", "BB", "BD", "BE",
+        "BG", "BR", "BY", "CA", "CH", "CN", "CO", "CR", "CY", "CZ",
+        "DE", "DK", "EC", "ES", "FI", "FR", "GB", "GI", "HK", "HR",
+        "HU", "IE", "IL", "IN", "IR", "IS", "IT", "JP", "KE", "KR",
+        "KY", "LI", "LU", "MA", "MC", "MS", "MT", "MX", "MY", "NI",
+        "NL", "NO", "PA", "PE", "PK", "PL", "PR", "PT", "PY", "RO",
+        "RS", "RU", "SE", "SG", "SI", "SK", "SL", "SV", "SZ", "TH",
+        "TN", "TR", "TW", "US", "UZ", "UY", "VE", "VN", "ZA"
+      ],
+      "aliases": {
+        "United Arab Emirates": "AE",
+        "UAE": "AE",
+        "Argentina": "AR",
+        "Austria": "AT",
+        "Australia": "AU",
+        "Belgium": "BE",
+        "Brazil": "BR",
+        "Canada": "CA",
+        "Switzerland": "CH",
+        "China": "CN",
+        "Colombia": "CO",
+        "Germany": "DE",
+        "Denmark": "DK",
+        "Spain": "ES",
+        "Finland": "FI",
+        "France": "FR",
+        "United Kingdom": "GB",
+        "UK": "GB",
+        "Great Britain": "GB",
+        "Hong Kong": "HK",
+        "Ireland": "IE",
+        "India": "IN",
+        "Italy": "IT",
+        "Japan": "JP",
+        "South Korea": "KR",
+        "Korea": "KR",
+        "Mexico": "MX",
+        "Malaysia": "MY",
+        "Netherlands": "NL",
+        "Norway": "NO",
+        "Poland": "PL",
+        "Portugal": "PT",
+        "Romania": "RO",
+        "Russia": "RU",
+        "Sweden": "SE",
+        "Singapore": "SG",
+        "Thailand": "TH",
+        "Taiwan": "TW",
+        "United States": "US",
+        "USA": "US",
+        "US": "US",
+        "Vietnam": "VN",
+        "South Africa": "ZA"
+      },
+      "note": "Run: SELECT DISTINCT VendorCountry FROM Analytics.VendorMaster"
+    },
+    "VendorStatus": {
+      "values": [],
+      "note": "Run: SELECT DISTINCT VendorStatus FROM Analytics.VendorMaster"
+    },
+    "OneTimeFlag": {
+      "values": ["X", ""],
+      "note": "X=one-time vendor"
+    },
+    "DormantVendor": {
+      "values": [],
+      "note": "Run: SELECT DISTINCT DormantVendor FROM Analytics.VendorMaster"
+    },
+    "IntercompanyFlag": {
+      "values": ["X", ""],
+      "note": "X=intercompany"
+    }
+  },
+  "Expenses": {},
+  "_data_awareness": [
+    "CRITICAL — Date range: This is a historical audit dataset. Do NOT use GETDATE(), CURRENT_TIMESTAMP, or any current-date logic. When the user says 'this quarter', 'this year', 'recent', 'last month', 'YTD', etc., interpret it relative to the LATEST date in the data, not today's date. Use a subquery like (SELECT MAX(DateDocumented) FROM ...) to anchor time-relative filters, or omit the date filter entirely and let the results speak for themselves. If unsure, return all data and note the date range in the summary.",
+    "PurchaseOrders to Invoices join via Invoices.PONumber = PurchaseOrders.PONumber is sparse — many POs have no matching invoice. Do not join PO to Invoices unless the question explicitly requires invoice data.",
+    "Monetary columns: use the reporting-currency amounts for cross-currency totals — Invoices/Payments use AmountExcl_RC / AmountIncl_RC / TotalInvoiceAmountRC; PurchaseOrders use AmountRC / TotalPOAmountRC / PricePerUnitRC. The *_VC / vendor-currency variants are NOT comparable across vendors.",
+    "Pattern flag columns (P2P pattern flags such as P2PFMIN###, P2PFMPY###, P2PFMPO###, P2PPVPO###; FMTE* for T&E) may be UNPOPULATED for some or all rows in the dataset. NEVER rely solely on a pattern flag filter to answer a question. Always write a query that can return results from standard business columns (GROUP BY, HAVING, aggregation). Pattern flags may be added as supplementary SELECT columns or optional filters but must not be the only WHERE condition.",
+    "When a pattern flag IS populated, a flagged row has a non-empty, non-'False' string value. Filter as [FlagColumn] <> '' rather than = 'True' or = 1.",
+    "There is no Payments.PaymentStatus column in this database. Use PaymentRunDate / PaymentOrClearingDate for payment timing and DateDocumented for the document date."
+  ]
+}

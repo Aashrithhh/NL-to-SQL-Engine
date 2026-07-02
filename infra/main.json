@@ -1,0 +1,379 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.41.2.15936",
+      "templateHash": "6365440422607068110"
+    }
+  },
+  "parameters": {
+    "environmentName": {
+      "type": "string",
+      "metadata": {
+        "description": "Environment name used for resource naming (e.g. from AZURE_ENV_NAME)."
+      }
+    },
+    "location": {
+      "type": "string",
+      "metadata": {
+        "description": "Azure region for all resources."
+      }
+    },
+    "infrastructureSubnetId": {
+      "type": "string"
+    },
+    "containerImage": {
+      "type": "string",
+      "defaultValue": "mcr.microsoft.com/azuredocs/containerapps-helloworld:latest",
+      "metadata": {
+        "description": "Container image to run (set by azd deploy; default placeholder at provision)."
+      }
+    },
+    "databaseUrl": {
+      "type": "securestring",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Database connection string (ODBC)."
+      }
+    },
+    "openaiApiKey": {
+      "type": "securestring",
+      "defaultValue": "",
+      "metadata": {
+        "description": "OpenAI or Azure OpenAI API key (primary)."
+      }
+    },
+    "openaiApiKeyAlt": {
+      "type": "securestring",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Used if OPENAI_API_KEY is empty (some setups use only AZURE_OPENAI_API_KEY)."
+      }
+    },
+    "jwtSecret": {
+      "type": "securestring",
+      "defaultValue": "",
+      "metadata": {
+        "description": "JWT secret for HS256 validation."
+      }
+    },
+    "chatClientJwt": {
+      "type": "securestring",
+      "defaultValue": "",
+      "metadata": {
+        "description": "JWT for browser chat UI."
+      }
+    },
+    "chatDatabaseUrl": {
+      "type": "securestring",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Chat persistence DB ODBC connection string (separate from DATABASE_URL)."
+      }
+    },
+    "masterDatabaseUrl": {
+      "type": "securestring",
+      "defaultValue": "",
+      "metadata": {
+        "description": "SIT_MasterDB (or equivalent) ODBC connection string for row_id tenant resolution."
+      }
+    },
+    "apiClientId": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "API client id for machine-to-machine OAuth2-style token at POST /api/auth/token."
+      }
+    },
+    "apiClientSecret": {
+      "type": "securestring",
+      "defaultValue": "",
+      "metadata": {
+        "description": "API client secret for POST /api/auth/token (pair with apiClientId)."
+      }
+    },
+    "useAzureOpenAi": {
+      "type": "string",
+      "defaultValue": "false",
+      "metadata": {
+        "description": "Use Azure OpenAI; set to \"true\" or \"false\"."
+      }
+    },
+    "azureOpenAiEndpoint": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Azure OpenAI endpoint (when useAzureOpenAi is true)."
+      }
+    },
+    "azureOpenAiDeployment": {
+      "type": "string",
+      "defaultValue": "gpt-4o",
+      "metadata": {
+        "description": "Azure OpenAI deployment name."
+      }
+    },
+    "azureOpenAiApiVersion": {
+      "type": "string",
+      "defaultValue": "2024-12-01-preview",
+      "metadata": {
+        "description": "Azure OpenAI API version."
+      }
+    },
+    "corsAllowOrigins": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Comma-separated browser origins allowed by CORS. Leave empty for API-only deployments."
+      }
+    },
+    "logLevel": {
+      "type": "string",
+      "defaultValue": "INFO",
+      "metadata": {
+        "description": "Application log level."
+      }
+    },
+    "maxRows": {
+      "type": "string",
+      "defaultValue": "1000",
+      "metadata": {
+        "description": "Maximum rows fetched per query."
+      }
+    },
+    "queryTimeoutSeconds": {
+      "type": "string",
+      "defaultValue": "30",
+      "metadata": {
+        "description": "SQL query timeout in seconds."
+      }
+    },
+    "exposeSql": {
+      "type": "string",
+      "defaultValue": "false",
+      "metadata": {
+        "description": "Return generated SQL in API responses. Use \"true\" only for trusted debug environments."
+      }
+    },
+    "logSql": {
+      "type": "string",
+      "defaultValue": "false",
+      "metadata": {
+        "description": "Log generated SQL. Use \"true\" only for trusted debug environments."
+      }
+    },
+    "minReplicas": {
+      "type": "int",
+      "defaultValue": 1,
+      "minValue": 0,
+      "maxValue": 10,
+      "metadata": {
+        "description": "Minimum replicas."
+      }
+    },
+    "maxReplicas": {
+      "type": "int",
+      "defaultValue": 3,
+      "minValue": 1,
+      "maxValue": 30,
+      "metadata": {
+        "description": "Maximum replicas."
+      }
+    }
+  },
+  "variables": {
+    "baseName": "[format('{0}-nl2sql', parameters('environmentName'))]",
+    "containerAppName": "[format('{0}-web', variables('baseName'))]",
+    "containerAppEnvName": "[format('{0}-env', variables('baseName'))]",
+    "logAnalyticsName": "[format('{0}-log', variables('baseName'))]",
+    "acrName": "[take(format('{0}acr', replace(variables('baseName'), '-', '')), 50)]",
+    "uaiName": "[format('{0}-web-identity', variables('baseName'))]",
+    "imageToUse": "[if(empty(parameters('containerImage')), 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest', parameters('containerImage'))]",
+    "effectiveOpenAiApiKey": "[if(empty(parameters('openaiApiKey')), parameters('openaiApiKeyAlt'), parameters('openaiApiKey'))]",
+    "effectiveUseAzureOpenAi": "[if(empty(parameters('useAzureOpenAi')), 'false', parameters('useAzureOpenAi'))]",
+    "effectiveAzureOpenAiDeployment": "[if(empty(parameters('azureOpenAiDeployment')), 'gpt-4o', parameters('azureOpenAiDeployment'))]",
+    "effectiveAzureOpenAiApiVersion": "[if(empty(parameters('azureOpenAiApiVersion')), '2024-12-01-preview', parameters('azureOpenAiApiVersion'))]",
+    "effectiveLogLevel": "[if(empty(parameters('logLevel')), 'INFO', parameters('logLevel'))]",
+    "effectiveMaxRows": "[if(empty(parameters('maxRows')), '1000', parameters('maxRows'))]",
+    "effectiveQueryTimeoutSeconds": "[if(empty(parameters('queryTimeoutSeconds')), '30', parameters('queryTimeoutSeconds'))]",
+    "effectiveExposeSql": "[if(empty(parameters('exposeSql')), 'false', parameters('exposeSql'))]",
+    "effectiveLogSql": "[if(empty(parameters('logSql')), 'false', parameters('logSql'))]",
+    "containerSecrets": "[concat(if(empty(parameters('databaseUrl')), createArray(), createArray(createObject('name', 'database-url', 'value', parameters('databaseUrl')))), if(empty(variables('effectiveOpenAiApiKey')), createArray(), createArray(createObject('name', 'openai-api-key', 'value', variables('effectiveOpenAiApiKey')))), if(empty(parameters('jwtSecret')), createArray(), createArray(createObject('name', 'jwt-secret', 'value', parameters('jwtSecret')))), if(empty(parameters('chatClientJwt')), createArray(), createArray(createObject('name', 'chat-client-jwt', 'value', parameters('chatClientJwt')))), if(empty(parameters('chatDatabaseUrl')), createArray(), createArray(createObject('name', 'chat-database-url', 'value', parameters('chatDatabaseUrl')))), if(empty(parameters('masterDatabaseUrl')), createArray(), createArray(createObject('name', 'master-database-url', 'value', parameters('masterDatabaseUrl')))), if(empty(parameters('apiClientSecret')), createArray(), createArray(createObject('name', 'api-client-secret', 'value', parameters('apiClientSecret')))))]",
+    "containerEnv": "[concat(if(empty(parameters('databaseUrl')), createArray(), createArray(createObject('name', 'DATABASE_URL', 'secretRef', 'database-url'))), if(empty(parameters('masterDatabaseUrl')), createArray(), createArray(createObject('name', 'MASTER_DATABASE_URL', 'secretRef', 'master-database-url'))), if(empty(parameters('chatDatabaseUrl')), createArray(), createArray(createObject('name', 'CHAT_DATABASE_URL', 'secretRef', 'chat-database-url'))), if(empty(variables('effectiveOpenAiApiKey')), createArray(), createArray(createObject('name', 'OPENAI_API_KEY', 'secretRef', 'openai-api-key'))), if(empty(parameters('jwtSecret')), createArray(), createArray(createObject('name', 'JWT_SECRET', 'secretRef', 'jwt-secret'))), if(empty(parameters('chatClientJwt')), createArray(), createArray(createObject('name', 'CHAT_CLIENT_JWT', 'secretRef', 'chat-client-jwt'))), if(empty(parameters('apiClientSecret')), createArray(), createArray(createObject('name', 'API_CLIENT_SECRET', 'secretRef', 'api-client-secret'))), if(empty(parameters('corsAllowOrigins')), createArray(), createArray(createObject('name', 'CORS_ALLOW_ORIGINS', 'value', parameters('corsAllowOrigins')))), createArray(createObject('name', 'API_CLIENT_ID', 'value', parameters('apiClientId')), createObject('name', 'USE_AZURE_OPENAI', 'value', variables('effectiveUseAzureOpenAi')), createObject('name', 'AZURE_OPENAI_ENDPOINT', 'value', parameters('azureOpenAiEndpoint')), createObject('name', 'AZURE_OPENAI_DEPLOYMENT', 'value', variables('effectiveAzureOpenAiDeployment')), createObject('name', 'AZURE_OPENAI_API_VERSION', 'value', variables('effectiveAzureOpenAiApiVersion')), createObject('name', 'LOG_LEVEL', 'value', variables('effectiveLogLevel')), createObject('name', 'MAX_ROWS', 'value', variables('effectiveMaxRows')), createObject('name', 'QUERY_TIMEOUT_SECONDS', 'value', variables('effectiveQueryTimeoutSeconds')), createObject('name', 'EXPOSE_SQL', 'value', variables('effectiveExposeSql')), createObject('name', 'LOG_SQL', 'value', variables('effectiveLogSql'))))]",
+    "acrPullRoleId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '7f951dda-4ed3-4680-a7ca-43fe172d538d')]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.OperationalInsights/workspaces",
+      "apiVersion": "2022-10-01",
+      "name": "[variables('logAnalyticsName')]",
+      "location": "[parameters('location')]",
+      "properties": {
+        "sku": {
+          "name": "PerGB2018"
+        },
+        "retentionInDays": 30
+      }
+    },
+    {
+      "type": "Microsoft.ContainerRegistry/registries",
+      "apiVersion": "2023-07-01",
+      "name": "[variables('acrName')]",
+      "location": "[parameters('location')]",
+      "sku": {
+        "name": "Basic"
+      },
+      "properties": {
+        "adminUserEnabled": false
+      }
+    },
+    {
+      "type": "Microsoft.App/managedEnvironments",
+      "apiVersion": "2023-05-01",
+      "name": "[variables('containerAppEnvName')]",
+      "location": "[parameters('location')]",
+      "properties": {
+        "appLogsConfiguration": {
+          "destination": "log-analytics",
+          "logAnalyticsConfiguration": {
+            "customerId": "[reference(resourceId('Microsoft.OperationalInsights/workspaces', variables('logAnalyticsName')), '2022-10-01').customerId]",
+            "sharedKey": "[listKeys(resourceId('Microsoft.OperationalInsights/workspaces', variables('logAnalyticsName')), '2022-10-01').primarySharedKey]"
+          }
+        },
+        "vnetConfiguration": {
+          "infrastructureSubnetId": "[parameters('infrastructureSubnetId')]"
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.OperationalInsights/workspaces', variables('logAnalyticsName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "apiVersion": "2023-01-31",
+      "name": "[variables('uaiName')]",
+      "location": "[parameters('location')]"
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "scope": "[resourceId('Microsoft.ContainerRegistry/registries', variables('acrName'))]",
+      "name": "[guid(resourceId('Microsoft.ContainerRegistry/registries', variables('acrName')), resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('uaiName')), variables('acrPullRoleId'))]",
+      "properties": {
+        "roleDefinitionId": "[variables('acrPullRoleId')]",
+        "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('uaiName')), '2023-01-31').principalId]",
+        "principalType": "ServicePrincipal"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.ContainerRegistry/registries', variables('acrName'))]",
+        "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('uaiName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.App/containerApps",
+      "apiVersion": "2023-05-01",
+      "name": "[variables('containerAppName')]",
+      "location": "[parameters('location')]",
+      "tags": {
+        "azd-env-name": "[parameters('environmentName')]",
+        "azd-service-name": "web"
+      },
+      "identity": {
+        "type": "UserAssigned",
+        "userAssignedIdentities": {
+          "[format('{0}', resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('uaiName')))]": {}
+        }
+      },
+      "properties": {
+        "managedEnvironmentId": "[resourceId('Microsoft.App/managedEnvironments', variables('containerAppEnvName'))]",
+        "configuration": {
+          "ingress": {
+            "external": true,
+            "targetPort": 8000,
+            "allowInsecure": false,
+            "traffic": [
+              {
+                "latestRevision": true,
+                "weight": 100
+              }
+            ]
+          },
+          "registries": [
+            {
+              "server": "[reference(resourceId('Microsoft.ContainerRegistry/registries', variables('acrName')), '2023-07-01').loginServer]",
+              "identity": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('uaiName'))]"
+            }
+          ],
+          "secrets": "[variables('containerSecrets')]"
+        },
+        "template": {
+          "containers": [
+            {
+              "name": "web",
+              "image": "[variables('imageToUse')]",
+              "resources": {
+                "cpu": "[json('0.5')]",
+                "memory": "1Gi"
+              },
+              "env": "[variables('containerEnv')]",
+              "probes": [
+                {
+                  "type": "Liveness",
+                  "httpGet": {
+                    "path": "/health",
+                    "port": 8000
+                  },
+                  "initialDelaySeconds": 10,
+                  "periodSeconds": 10
+                }
+              ]
+            }
+          ],
+          "scale": {
+            "minReplicas": "[parameters('minReplicas')]",
+            "maxReplicas": "[parameters('maxReplicas')]",
+            "rules": [
+              {
+                "name": "http-scaling",
+                "http": {
+                  "metadata": {
+                    "concurrentRequests": "10"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.ContainerRegistry/registries', variables('acrName'))]",
+        "[resourceId('Microsoft.App/managedEnvironments', variables('containerAppEnvName'))]",
+        "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('uaiName'))]"
+      ]
+    }
+  ],
+  "outputs": {
+    "AZURE_CONTAINER_REGISTRY_NAME": {
+      "type": "string",
+      "value": "[variables('acrName')]"
+    },
+    "AZURE_CONTAINER_APP_ENVIRONMENT_NAME": {
+      "type": "string",
+      "value": "[variables('containerAppEnvName')]"
+    },
+    "AZURE_CONTAINER_APP_NAME": {
+      "type": "string",
+      "value": "[variables('containerAppName')]"
+    },
+    "CONTAINER_APP_HOST": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.App/containerApps', variables('containerAppName')), '2023-05-01').configuration.ingress.fqdn]"
+    },
+    "CONTAINER_APP_URL": {
+      "type": "string",
+      "value": "[format('https://{0}', reference(resourceId('Microsoft.App/containerApps', variables('containerAppName')), '2023-05-01').configuration.ingress.fqdn)]"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+# Azure Developer CLI (azd) project configuration
+# See https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/azd-schema
+name: nl-to-sql-engine
+services:
+  web:
+    project: .
+    language: py
+    host: containerapp
+    docker:
+      path: Dockerfile
+      buildArgs:
+        - VITE_JWT=${VITE_JWT}
+infra:
+  path: infra

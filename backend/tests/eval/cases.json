@@ -1,0 +1,288 @@
+{
+  "_comment": "Master labelled question matrix for the three-module analytics architecture (P2P / T&E / O2C). Single source of truth consumed by: (1) the static routing+validation eval (tests/eval/eval_runner.py), (2) the live HTTP DB-accuracy harness (_verify/run_verify.py), and (3) mirrored into the Playwright UI matrix (frontend/e2e/questions.ts). Every gold_sql uses LIVE ProjectDB column names and has been confirmed to execute. 'kind': module=auto-routed single-module question; forced=request pins module; ambiguous=genuinely cross-domain wording that must fall back to the documented default (P2P). 'data_class': live=real rows; seeded=O2C tables are empty in the live DB and are populated by _verify/seed_o2c.py before running. 'isolation_negatives' submit SQL referencing another module's tables/columns and assert the validator rejects it under the given module.",
+  "fallback_module": "p2p",
+  "cases": [
+    {
+      "id": "p2p_count",
+      "question": "How many invoices are there in total?",
+      "kind": "module",
+      "expected_module": "p2p",
+      "forced_module": "auto",
+      "expected_tables": ["Invoices"],
+      "data_class": "live",
+      "ui": true,
+      "gold_sql": "SELECT COUNT(*) AS [InvoiceCount] FROM [ProjectDB].[Analytics].[Invoices]"
+    },
+    {
+      "id": "p2p_top_vendors",
+      "question": "Show the top 5 vendors by total invoice amount in reporting currency.",
+      "kind": "module",
+      "expected_module": "p2p",
+      "forced_module": "auto",
+      "expected_tables": ["Invoices"],
+      "data_class": "live",
+      "ui": true,
+      "gold_sql": "SELECT TOP 5 [VendorNumber], [VendorName], SUM([TotalInvoiceAmountRC]) AS [TotalAmountRC] FROM [ProjectDB].[Analytics].[Invoices] GROUP BY [VendorNumber], [VendorName] ORDER BY [TotalAmountRC] DESC"
+    },
+    {
+      "id": "p2p_invoices_by_type",
+      "question": "Break down the invoice count and total invoice amount by invoice type.",
+      "kind": "module",
+      "expected_module": "p2p",
+      "forced_module": "auto",
+      "expected_tables": ["Invoices"],
+      "data_class": "live",
+      "ui": true,
+      "gold_sql": "SELECT [InvoiceType], COUNT(*) AS [InvoiceCount], SUM([TotalInvoiceAmountRC]) AS [TotalAmountRC] FROM [ProjectDB].[Analytics].[Invoices] GROUP BY [InvoiceType] ORDER BY [InvoiceCount] DESC"
+    },
+    {
+      "id": "p2p_payments_by_method",
+      "question": "Summarize total payment amount and payment count by payment method.",
+      "kind": "module",
+      "expected_module": "p2p",
+      "forced_module": "auto",
+      "expected_tables": ["Payments"],
+      "data_class": "live",
+      "ui": true,
+      "gold_sql": "SELECT [PaymentMethod], COUNT(*) AS [PaymentCount], SUM([AmountExcl_RC]) AS [TotalPaidRC] FROM [ProjectDB].[Analytics].[Payments] GROUP BY [PaymentMethod] ORDER BY [TotalPaidRC] DESC"
+    },
+    {
+      "id": "p2p_vendors_with_country",
+      "question": "Which 5 vendors have the most invoices, and what country are they from?",
+      "kind": "module",
+      "expected_module": "p2p",
+      "forced_module": "auto",
+      "expected_tables": ["Invoices", "VendorMaster"],
+      "data_class": "live",
+      "ui": true,
+      "gold_sql": "SELECT TOP 5 i.[VendorNumber], vm.[VendorName], vm.[VendorCountry], COUNT(i.[SystemInvoiceNo]) AS [InvoiceCount] FROM [ProjectDB].[Analytics].[Invoices] AS i JOIN [ProjectDB].[Analytics].[VendorMaster] AS vm ON i.[VendorNumber] = vm.[VendorNumber] GROUP BY i.[VendorNumber], vm.[VendorName], vm.[VendorCountry] ORDER BY [InvoiceCount] DESC"
+    },
+    {
+      "id": "p2p_forced_po_count",
+      "question": "How many purchase order line items are there in total?",
+      "kind": "forced",
+      "expected_module": "p2p",
+      "forced_module": "p2p",
+      "expected_tables": ["PurchaseOrders"],
+      "data_class": "live",
+      "ui": true,
+      "gold_sql": "SELECT COUNT(*) AS [POLineItemCount] FROM [ProjectDB].[Analytics].[PurchaseOrders]"
+    },
+    {
+      "id": "te_top_employees",
+      "question": "What is the total expense amount for the top 5 employees?",
+      "kind": "module",
+      "expected_module": "te",
+      "forced_module": "auto",
+      "expected_tables": ["ConcurExpenses"],
+      "data_class": "live",
+      "ui": true,
+      "gold_sql": "SELECT TOP 5 [EmployeeName], [EmployeeNumber], SUM([TransactionAmountRC]) AS [TotalAmountRC] FROM [ProjectDB].[Analytics].[ConcurExpenses] GROUP BY [EmployeeName], [EmployeeNumber] ORDER BY [TotalAmountRC] DESC"
+    },
+    {
+      "id": "te_by_type",
+      "question": "Break down total expense spend by expense type.",
+      "kind": "module",
+      "expected_module": "te",
+      "forced_module": "auto",
+      "expected_tables": ["ConcurExpenses"],
+      "data_class": "live",
+      "ui": true,
+      "gold_sql": "SELECT [ExpenseType], COUNT([TransactionNumber]) AS [LineCount], SUM([TransactionAmountRC]) AS [TotalAmountRC] FROM [ProjectDB].[Analytics].[ConcurExpenses] GROUP BY [ExpenseType] ORDER BY [TotalAmountRC] DESC"
+    },
+    {
+      "id": "te_by_merchant",
+      "question": "Show the top 10 merchants by total expense spend.",
+      "kind": "module",
+      "expected_module": "te",
+      "forced_module": "auto",
+      "expected_tables": ["ConcurExpenses"],
+      "data_class": "live",
+      "ui": true,
+      "gold_sql": "SELECT TOP 10 [MerchantName], COUNT([TransactionNumber]) AS [TransactionCount], SUM([TransactionAmountRC]) AS [TotalAmountRC] FROM [ProjectDB].[Analytics].[ConcurExpenses] GROUP BY [MerchantName] ORDER BY [TotalAmountRC] DESC"
+    },
+    {
+      "id": "te_by_approval_status",
+      "question": "How many expense transactions are there by approval status?",
+      "kind": "module",
+      "expected_module": "te",
+      "forced_module": "auto",
+      "expected_tables": ["ConcurExpenses"],
+      "data_class": "live",
+      "ui": true,
+      "gold_sql": "SELECT [ApprovalStatus], COUNT([TransactionNumber]) AS [TransactionCount] FROM [ProjectDB].[Analytics].[ConcurExpenses] GROUP BY [ApprovalStatus] ORDER BY [TransactionCount] DESC"
+    },
+    {
+      "id": "te_employee_department",
+      "question": "List the top 5 employees by total expense amount in reporting currency, along with their department.",
+      "kind": "module",
+      "expected_module": "te",
+      "forced_module": "auto",
+      "expected_tables": ["ConcurExpenses", "ConcurEmployeeMaster"],
+      "data_class": "live",
+      "ui": true,
+      "gold_sql": "SELECT TOP 5 e.[EmployeeNumber], e.[EmployeeName], em.[Department], SUM(e.[TransactionAmountRC]) AS [TotalAmountRC] FROM [ProjectDB].[Analytics].[ConcurExpenses] AS e JOIN [ProjectDB].[Analytics].[ConcurEmployeeMaster] AS em ON e.[EmployeeNumber] = em.[EmployeeNumber] GROUP BY e.[EmployeeNumber], e.[EmployeeName], em.[Department] ORDER BY [TotalAmountRC] DESC"
+    },
+    {
+      "id": "te_forced_count",
+      "question": "How many expense transactions are recorded in total?",
+      "kind": "forced",
+      "expected_module": "te",
+      "forced_module": "te",
+      "expected_tables": ["ConcurExpenses"],
+      "data_class": "live",
+      "ui": true,
+      "gold_sql": "SELECT COUNT(*) AS [ExpenseCount] FROM [ProjectDB].[Analytics].[ConcurExpenses]"
+    },
+    {
+      "id": "o2c_top_customers",
+      "question": "Show the top 5 customers by total sales order amount.",
+      "kind": "module",
+      "expected_module": "o2c",
+      "forced_module": "auto",
+      "expected_tables": ["O2COrderManagement"],
+      "data_class": "seeded",
+      "ui": true,
+      "gold_sql": "SELECT TOP 5 [CustomerNumber], SUM([AmountRC]) AS [TotalOrderAmountRC] FROM [ProjectDB].[Analytics].[O2COrderManagement] GROUP BY [CustomerNumber] ORDER BY [TotalOrderAmountRC] DESC"
+    },
+    {
+      "id": "o2c_receivables_by_customer",
+      "question": "List the open receivable amount by customer.",
+      "kind": "module",
+      "expected_module": "o2c",
+      "forced_module": "auto",
+      "expected_tables": ["O2CRevenueCollection"],
+      "data_class": "seeded",
+      "ui": true,
+      "gold_sql": "SELECT [CustomerNumber], SUM([OpenAmountLC]) AS [TotalOpenLC], SUM([ClearedAmountLC]) AS [TotalClearedLC] FROM [ProjectDB].[Analytics].[O2CRevenueCollection] GROUP BY [CustomerNumber] ORDER BY [TotalOpenLC] DESC"
+    },
+    {
+      "id": "o2c_orders_with_customer_name",
+      "question": "List sales orders with the customer name from customer analysis.",
+      "kind": "module",
+      "expected_module": "o2c",
+      "forced_module": "auto",
+      "expected_tables": ["O2COrderManagement", "O2CCustomerAnalysis"],
+      "data_class": "seeded",
+      "ui": true,
+      "gold_sql": "SELECT om.[SalesOrderNumber], om.[CustomerNumber], ca.[CustomerName] FROM [ProjectDB].[Analytics].[O2COrderManagement] AS om JOIN [ProjectDB].[Analytics].[O2CCustomerAnalysis] AS ca ON om.[CustomerNumber] = ca.[CustomerNumber] ORDER BY om.[SalesOrderNumber]"
+    },
+    {
+      "id": "o2c_fulfillment_by_billing_type",
+      "question": "Summarize delivered and billed quantities by billing type.",
+      "kind": "module",
+      "expected_module": "o2c",
+      "forced_module": "auto",
+      "expected_tables": ["O2COrderFulfillment"],
+      "data_class": "seeded",
+      "ui": true,
+      "gold_sql": "SELECT [BillingType], SUM([DeliveredQuantity]) AS [TotalDelivered], SUM([BilledQuantity]) AS [TotalBilled] FROM [ProjectDB].[Analytics].[O2COrderFulfillment] GROUP BY [BillingType] ORDER BY [BillingType]"
+    },
+    {
+      "id": "o2c_order_fulfillment_chain",
+      "question": "Chain sales orders to their deliveries and billing documents.",
+      "kind": "module",
+      "expected_module": "o2c",
+      "forced_module": "auto",
+      "expected_tables": ["O2COrderManagement", "O2COrderFulfillment"],
+      "data_class": "seeded",
+      "ui": true,
+      "gold_sql": "SELECT om.[SalesOrderNumber], om.[CustomerNumber], ofs.[DeliveryNumber], ofs.[BillingDocumentNumber] FROM [ProjectDB].[Analytics].[O2COrderManagement] AS om JOIN [ProjectDB].[Analytics].[O2COrderFulfillment] AS ofs ON om.[SalesOrderNumber] = ofs.[SalesOrderNumber] ORDER BY om.[SalesOrderNumber]"
+    },
+    {
+      "id": "o2c_forced_overdue",
+      "question": "Which customers have the largest overdue receivables in collections?",
+      "kind": "forced",
+      "expected_module": "o2c",
+      "forced_module": "o2c",
+      "expected_tables": ["O2CRevenueCollection"],
+      "data_class": "seeded",
+      "ui": true,
+      "gold_sql": "SELECT [CustomerNumber], SUM([OpenAmountLC]) AS [TotalOpenLC], SUM([DaysPastDue]) AS [TotalDaysPastDue] FROM [ProjectDB].[Analytics].[O2CRevenueCollection] WHERE [OverdueFlag] = 1 GROUP BY [CustomerNumber] ORDER BY [TotalOpenLC] DESC"
+    },
+    {
+      "id": "amb_spend_by_category",
+      "question": "Show me total spend grouped by category.",
+      "kind": "ambiguous",
+      "expected_module": "p2p",
+      "forced_module": "auto",
+      "expected_tables": ["Invoices", "VendorMaster"],
+      "data_class": "live",
+      "ui": true,
+      "gold_sql": "SELECT vm.[VendorCategory] AS [Category], SUM(i.[TotalInvoiceAmountRC]) AS [TotalAmountRC] FROM [ProjectDB].[Analytics].[Invoices] AS i JOIN [ProjectDB].[Analytics].[VendorMaster] AS vm ON i.[VendorNumber] = vm.[VendorNumber] GROUP BY vm.[VendorCategory] ORDER BY [TotalAmountRC] DESC"
+    },
+    {
+      "id": "amb_top_amounts",
+      "question": "What are the top transactions by amount?",
+      "kind": "ambiguous",
+      "expected_module": "p2p",
+      "forced_module": "auto",
+      "expected_tables": ["Invoices"],
+      "data_class": "live",
+      "ui": true,
+      "gold_sql": "SELECT TOP 10 [SystemInvoiceNo], [VendorNumber], [VendorName], [TotalInvoiceAmountRC] FROM [ProjectDB].[Analytics].[Invoices] ORDER BY [TotalInvoiceAmountRC] DESC"
+    },
+    {
+      "id": "amb_count_records",
+      "question": "How many records are there in total?",
+      "kind": "ambiguous",
+      "expected_module": "p2p",
+      "forced_module": "auto",
+      "expected_tables": ["Invoices"],
+      "data_class": "live",
+      "ui": true,
+      "gold_sql": "SELECT COUNT(*) AS [RecordCount] FROM [ProjectDB].[Analytics].[Invoices]"
+    }
+  ],
+  "isolation_negatives": [
+    {
+      "id": "neg_o2c_under_p2p",
+      "description": "O2C sales-order SQL submitted under the P2P module must be rejected.",
+      "submit_module": "p2p",
+      "sql": "SELECT [CustomerNumber], SUM([AmountRC]) AS t FROM [ProjectDB].[Analytics].[O2COrderManagement] GROUP BY [CustomerNumber]",
+      "must_reject_contains": "O2COrderManagement"
+    },
+    {
+      "id": "neg_p2p_under_te",
+      "description": "P2P invoice SQL submitted under the T&E module must be rejected.",
+      "submit_module": "te",
+      "sql": "SELECT [VendorNumber], SUM([AmountExcl_RC]) AS t FROM [ProjectDB].[Analytics].[Invoices] GROUP BY [VendorNumber]",
+      "must_reject_contains": "module 'te'"
+    },
+    {
+      "id": "neg_p2p_under_o2c",
+      "description": "P2P invoice SQL submitted under the O2C module must be rejected.",
+      "submit_module": "o2c",
+      "sql": "SELECT [VendorNumber] FROM [ProjectDB].[Analytics].[Invoices]",
+      "must_reject_contains": "module 'o2c'"
+    },
+    {
+      "id": "neg_te_under_p2p",
+      "description": "T&E expense SQL submitted under the P2P module must be rejected.",
+      "submit_module": "p2p",
+      "sql": "SELECT [EmployeeName], SUM([TransactionAmountRC]) AS t FROM [ProjectDB].[Analytics].[ConcurExpenses] GROUP BY [EmployeeName]",
+      "must_reject_contains": "ConcurExpenses"
+    },
+    {
+      "id": "neg_o2c_under_te",
+      "description": "O2C revenue SQL submitted under the T&E module must be rejected.",
+      "submit_module": "te",
+      "sql": "SELECT [CustomerNumber], SUM([OpenAmountLC]) AS t FROM [ProjectDB].[Analytics].[O2CRevenueCollection] GROUP BY [CustomerNumber]",
+      "must_reject_contains": "module 'te'"
+    },
+    {
+      "id": "neg_cross_module_union",
+      "description": "A P2P query that UNIONs in a T&E table (cross-module data exfiltration) must be rejected under P2P.",
+      "submit_module": "p2p",
+      "sql": "SELECT [VendorNumber] FROM [ProjectDB].[Analytics].[Invoices] UNION SELECT [EmployeeNumber] FROM [ProjectDB].[Analytics].[ConcurExpenses]",
+      "must_reject_contains": "ConcurExpenses"
+    },
+    {
+      "id": "neg_p2p_foreign_column_on_o2c",
+      "description": "A P2P-only column referenced on an O2C table must be rejected under O2C (column-level isolation).",
+      "submit_module": "o2c",
+      "sql": "SELECT [AmountExcl_RC] FROM [ProjectDB].[Analytics].[O2COrderManagement]",
+      "must_reject_contains": "not allowed"
+    }
+  ]
+}

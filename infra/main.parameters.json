@@ -1,0 +1,58 @@
+{
+
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+
+  "contentVersion": "1.0.0.0",
+
+  "parameters": {
+
+    "environmentName": { "value": "${AZURE_ENV_NAME}" },
+
+    "location": { "value": "${AZURE_LOCATION}" },
+
+    "containerImage": { "value": "${SERVICE_WEB_IMAGE_NAME}" },
+
+    "databaseUrl": { "value": "${DATABASE_URL}" },
+
+    "openaiApiKey": { "value": "${OPENAI_API_KEY}" },
+
+    "openaiApiKeyAlt": { "value": "${AZURE_OPENAI_API_KEY}" },
+
+    "jwtSecret": { "value": "${JWT_SECRET}" },
+
+    "chatClientJwt": { "value": "${VITE_JWT}" },
+
+    "chatDatabaseUrl": { "value": "${CHAT_DATABASE_URL}" },
+
+    "masterDatabaseUrl": { "value": "${MASTER_DATABASE_URL}" },
+
+    "apiClientId": { "value": "${API_CLIENT_ID}" },
+
+    "apiClientSecret": { "value": "${API_CLIENT_SECRET}" },
+
+    "useAzureOpenAi": { "value": "${USE_AZURE_OPENAI}" },
+
+    "azureOpenAiEndpoint": { "value": "${AZURE_OPENAI_ENDPOINT}" },
+
+    "azureOpenAiDeployment": { "value": "${AZURE_OPENAI_DEPLOYMENT}" },
+
+    "azureOpenAiApiVersion": { "value": "${AZURE_OPENAI_API_VERSION}" },
+
+    "corsAllowOrigins": { "value": "${CORS_ALLOW_ORIGINS}" },
+
+    "logLevel": { "value": "${LOG_LEVEL}" },
+
+    "maxRows": { "value": "${MAX_ROWS}" },
+
+    "queryTimeoutSeconds": { "value": "${QUERY_TIMEOUT_SECONDS}" },
+
+    "exposeSql": { "value": "${EXPOSE_SQL}" },
+
+    "logSql": { "value": "${LOG_SQL}" },
+
+    "infrastructureSubnetId": { "value": "${INFRASTRUCTURE_SUBNET_ID}" }
+
+  }
+
+}
+
