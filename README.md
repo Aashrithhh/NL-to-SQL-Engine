@@ -13,6 +13,8 @@ The backend is a FastAPI service; a React (Vite + TypeScript) single-page chat
 UI is bundled as a proof-of-concept client. Production integrations should call
 the API directly.
 
+![Chat UI](docs/screenshot.png)
+
 ## Key Features
 
 - **Natural language → SQL** using an LLM (Azure OpenAI or OpenAI), grounded in
